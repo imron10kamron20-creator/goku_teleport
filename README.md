@@ -1,37 +1,39 @@
 # Goku Teleport
 
-Webcam uchun "Goku teleport" effekti: **ikki barmoqni (ko'rsatkich + o'rta) peshonaga qo'yib turing** — siz kadrdan g'oyib bo'lasiz. Yana shu ishorani qilsangiz — qaytib paydo bo'lasiz. Teleport paytida komiks uslubidagi vertikal chiziqlar chiqadi va ovoz (`assets/teleport.MP3`) chalinadi.
+**English** | [O'zbekcha](README.uz.md)
 
-Natijani virtual webcam (OBS Virtual Camera / Unity Capture) orqali Zoom, Google Meet, Discord, Telegram va boshqa dasturlarga uzatish mumkin.
+A "Goku teleport" effect for your webcam: **hold two fingers (index + middle) against your forehead** and you vanish from the frame. Make the same gesture again and you reappear. During the teleport, comic-style vertical streaks appear and a sound (`assets/teleport.MP3`) plays.
 
-## Qanday ishlaydi
+The output can be sent through a virtual webcam (OBS Virtual Camera / Unity Capture) to Zoom, Google Meet, Discord, Telegram and other apps.
 
-1. **Kamera tanlash** — dastur 0–9 indeksdagi kameralarni ko'rsatadi, siz keraklisini tanlaysiz.
-2. **Ishora vaqti** — ishorani necha soniya ushlab turish kerakligini so'raydi (standart: `1` soniya).
-3. **Fonni olish** — 4 soniya kadrdan chiqib turing. Dastur bo'sh xonani (fonni) eslab qoladi.
-4. **Ishorani aniqlash** — MediaPipe yordamida yuz (BlazeFace) va qo'l (Hand Landmarker) topiladi. Ko'rsatkich va o'rta barmoq to'g'ri va bir-biriga yopishgan, qolgan barmoqlar bukilgan, uchlari peshona sohasida bo'lsa — ishora qabul qilinadi.
-5. **Teleport** — odam segmentatsiya modeli bilan ajratiladi, kadr saqlangan fon bilan almashtiriladi va 0.25 soniyalik effekt o'ynaydi. Qayta ishlatish uchun avval ishorani qo'yib yuborish kerak.
+## How it works
 
-## Fayllar
+1. **Camera selection**: the program lists cameras at indexes 0–9 and you pick one.
+2. **Gesture time**: it asks how many seconds the gesture must be held (default: `1` second).
+3. **Background capture**: step out of the frame for 4 seconds. The program remembers the empty room (the background).
+4. **Gesture detection**: MediaPipe finds the face (BlazeFace) and the hand (Hand Landmarker). The gesture is accepted when the index and middle fingers are straight and held together, the other fingers are bent, and the fingertips are in the forehead area.
+5. **Teleport**: a person segmentation model separates you from the scene, the frame is replaced with the saved background, and a 0.25-second effect plays. To trigger it again, release the gesture first.
 
-| Fayl | Vazifasi |
+## Files
+
+| File | Purpose |
 |---|---|
-| `goku_teleport.py` | Asosiy dastur: kamera, fon, ishora aniqlash, virtual kamera |
-| `goku_effect.py` | Ishorani tekshirish (`fingers_on_forehead`), vaqt nazorati (`GokuGestureGate`), teleport effekti (`GokuTeleport`) |
-| `goku_settings.py` | Ishora vaqtini so'rovchi oyna |
-| `teleport_sound.py` | Ovozni chalish (pygame yoki ffplay) |
-| `mediapipe_log_filter.py` | MediaPipe'ning keraksiz ogohlantirishini konsoldan yashiradi |
-| `test_goku_effect.py` | Unit testlar |
-| `hand_landmarker.task`, `models/` | MediaPipe modellari (yo'q bo'lsa avtomatik yuklab olinadi) |
-| `AVVIA.bat` | Windows uchun bir bosishda ishga tushirish |
+| `goku_teleport.py` | Main program: camera, background, gesture detection, virtual camera |
+| `goku_effect.py` | Gesture check (`fingers_on_forehead`), timing control (`GokuGestureGate`), teleport effect (`GokuTeleport`) |
+| `goku_settings.py` | Dialog that asks for the gesture time |
+| `teleport_sound.py` | Sound playback (pygame or ffplay) |
+| `mediapipe_log_filter.py` | Hides an unneeded MediaPipe warning from the console |
+| `test_goku_effect.py` | Unit tests |
+| `hand_landmarker.task`, `models/` | MediaPipe models (downloaded automatically if missing) |
+| `AVVIA.bat` | One-click launcher for Windows |
 
-## Ishga tushirish
+## Running
 
-### Eng oson yo'l (Windows)
+### Easiest way (Windows)
 
-`AVVIA.bat` faylini ikki marta bosing. U o'zi `.venv` yaratadi, kutubxonalarni o'rnatadi va dasturni ochadi.
+Double-click `AVVIA.bat`. It creates `.venv`, installs the libraries and starts the program.
 
-### Qo'lda
+### Manually
 
 ```powershell
 python -m venv .venv
@@ -39,43 +41,43 @@ python -m venv .venv
 .\.venv\Scripts\python.exe goku_teleport.py
 ```
 
-Talablar: Python 3.11 yoki 3.12, webcam. Virtual kamera uchun — [OBS Studio](https://obsproject.com/) (u bilan OBS Virtual Camera drayveri o'rnatiladi).
+Requirements: Python 3.11 or 3.12 and a webcam. For the virtual camera, install [OBS Studio](https://obsproject.com/) (it installs the OBS Virtual Camera driver).
 
-### Parametrlar
+### Options
 
 ```powershell
 .\.venv\Scripts\python.exe goku_teleport.py --camera 0 --delay 1 --fullscreen
 ```
 
-| Parametr | Ma'nosi |
+| Option | Meaning |
 |---|---|
-| `--camera N` | Kamera indeksi (menyuni o'tkazib yuboradi) |
-| `--delay S` | Ishorani ushlab turish vaqti, soniya (menyuni o'tkazib yuboradi) |
-| `--width`, `--height` | Video o'lchami (standart 960x540) |
-| `--fps` | Virtual kamera FPS (1–120, standart 30) |
-| `--fullscreen` | To'liq ekranda ochish |
-| `--no-mirror` | Tasvirni oynadek aylantirmaslik |
-| `--no-virtual-camera` | Virtual kamerani o'chirish |
-| `--virtual-backend obs\|unitycapture` | Virtual kamera drayverini tanlash |
-| `--gesture-debug` | Aniqlash holatini konsolga chiqarish |
+| `--camera N` | Camera index (skips the menu) |
+| `--delay S` | How long to hold the gesture, in seconds (skips the menu) |
+| `--width`, `--height` | Video size (default 960x540) |
+| `--fps` | Virtual camera FPS (1–120, default 30) |
+| `--fullscreen` | Open in fullscreen |
+| `--no-mirror` | Don't mirror the image |
+| `--no-virtual-camera` | Disable the virtual camera |
+| `--virtual-backend obs\|unitycapture` | Choose the virtual camera driver |
+| `--gesture-debug` | Print detection status to the console |
 
-### Klavishlar
+### Keys
 
-| Klavish | Amal |
+| Key | Action |
 |---|---|
-| `SPACE` | Fonni qaytadan olish |
-| `F` | To'liq ekran yoqish/o'chirish |
-| `Q` / `Esc` | Chiqish |
+| `SPACE` | Recapture the background |
+| `F` | Toggle fullscreen |
+| `Q` / `Esc` | Quit |
 
-### Testlar
+### Tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest test_goku_effect -v
 ```
 
-## Maslahatlar
+## Tips
 
-- Fon olinayotganda kadrda hech kim bo'lmasin va kamera qimirlamasin — aks holda "g'oyib bo'lganda" izingiz qoladi.
-- Yorug'lik yaxshi bo'lsin, yuzingiz kameraga to'g'ri qarasin.
-- Ishora ishlamasa `--gesture-debug` bilan ishga tushirib, yuz va qo'l topilayotganini tekshiring.
-- "Webcam N non disponibile" xatosi — kamerani boshqa dastur band qilgan; uni yoping yoki boshqa `--camera` sinab ko'ring.
+- While the background is being captured, keep the frame empty and the camera still. Otherwise you'll leave a trace when you "vanish".
+- Use good lighting and face the camera directly.
+- If the gesture doesn't work, run with `--gesture-debug` and check that your face and hand are being detected.
+- "Webcam N non disponibile" error: another program is using the camera. Close it or try a different `--camera`.
